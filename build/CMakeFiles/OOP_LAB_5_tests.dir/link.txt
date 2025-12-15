@@ -1,0 +1,3 @@
+"C:\Program Files\CMake\bin\cmake.exe" -E rm -f CMakeFiles\OOP_LAB_5_tests.dir/objects.a
+C:\MinGW\bin\ar.exe qc CMakeFiles\OOP_LAB_5_tests.dir/objects.a @CMakeFiles\OOP_LAB_5_tests.dir\objects1.rsp
+C:\MinGW\bin\c++.exe -std=c++2a -Wl,--whole-archive CMakeFiles\OOP_LAB_5_tests.dir/objects.a -Wl,--no-whole-archive -o OOP_LAB_5_tests.exe -Wl,--out-implib,libOOP_LAB_5_tests.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\OOP_LAB_5_tests.dir\linkLibs.rsp

@@ -1,182 +1,149 @@
 #include <iostream>
-#include <memory>
 #include <iomanip>
-#include "Point.h"
-#include "Figure.h"
-#include "Triangle.h"
-#include "Square.h"
-#include "Rectangle.h"
-#include "Array.h"
+#include "MapMemoryResource.h"
+#include "ForwardList.h"
+#include "ComplexType.h"
 
-template<ScalarType T>
-void printAllFigures(const Array<std::shared_ptr<Figure<T>>>& arr) {
-    for (size_t i = 0; i < arr.size(); ++i) {
-        std::cout << "\nFigure " << i << ":" << std::endl;
-        arr[i]->print();
+void demonstrateSimpleType() {
+    std::cout << "\nWorking with integers:\n" << std::endl;
+    
+    MapMemoryResource memory_resource;
+    ForwardList<int> list(&memory_resource);
+    
+    list.push_back(10);
+    list.push_back(20);
+    list.push_back(30);
+    list.push_back(40);
+    list.push_back(50);
+    
+    std::cout << "Added elements: ";
+    for (const auto& item : list) {
+        std::cout << item << " ";
     }
+    std::cout << std::endl;
+    
+    list.push_front(5);
+    std::cout << "Added 5 to front: ";
+    for (const auto& item : list) {
+        std::cout << item << " ";
+    }
+    std::cout << std::endl;
+    
+    for (auto it = list.begin(); it != list.end(); ++it) {
+        *it *= 2;
+    }
+    std::cout << "Multiplied by 2: ";
+    for (const auto& item : list) {
+        std::cout << item << " ";
+    }
+    std::cout << std::endl;
+    
+    list.pop_front();
+    std::cout << "Removed first: ";
+    for (const auto& item : list) {
+        std::cout << item << " ";
+    }
+    std::cout << std::endl;
+    
+    std::cout << "Allocated blocks: " << memory_resource.allocated_count() << std::endl;
+    std::cout << "Free blocks: " << memory_resource.free_count() << std::endl;
+    
+    list.clear();
+    std::cout << "Cleared list. Size: " << list.size() << std::endl;
 }
 
-template<ScalarType T>
-double calculateTotalArea(const Array<std::shared_ptr<Figure<T>>>& arr) {
-    double total = 0.0;
-    for (size_t i = 0; i < arr.size(); ++i) {
-        total += static_cast<double>(*arr[i]);
+void demonstrateComplexType() {
+    std::cout << "\nWorking with complex types:\n" << std::endl;
+    
+    MapMemoryResource memory_resource;
+    ForwardList<ComplexType> list(&memory_resource);
+    
+    list.push_back(ComplexType(1, "First", 10.5));
+    list.push_back(ComplexType(2, "Second", 20.7));
+    list.push_back(ComplexType(3, "Third", 30.9));
+    list.push_back(ComplexType(4, "Fourth", 40.1));
+    
+    std::cout << "List:" << std::endl;
+    for (const auto& item : list) {
+        std::cout << "  " << item << std::endl;
     }
-    return total;
+    
+    list.push_front(ComplexType(0, "Zero", 0.0));
+    std::cout << "\nAdded to front:" << std::endl;
+    for (const auto& item : list) {
+        std::cout << "  " << item << std::endl;
+    }
+    
+    for (auto it = list.begin(); it != list.end(); ++it) {
+        it->value *= 2.0;
+        it->name += "_modified";
+    }
+    std::cout << "\nModified via iterator:" << std::endl;
+    for (const auto& item : list) {
+        std::cout << "  " << item << std::endl;
+    }
+    
+    std::cout << "\nFront: " << list.front() << std::endl;
+    std::cout << "Back: " << list.back() << std::endl;
+    
+    std::cout << "\nAllocated blocks: " << memory_resource.allocated_count() << std::endl;
+    std::cout << "Free blocks: " << memory_resource.free_count() << std::endl;
+    
+    list.pop_front();
+    std::cout << "\nRemoved first. Free blocks: " << memory_resource.free_count() << std::endl;
+    
+    list.push_back(ComplexType(5, "Fifth", 50.3));
+    std::cout << "Added new element. Free blocks: " << memory_resource.free_count() << std::endl;
 }
 
-template<ScalarType T>
-std::shared_ptr<Figure<T>> readFigure() {
-    int type;
-    std::cout << "Figure type (1-Triangle, 2-Square, 3-Rectangle): ";
-    std::cin >> type;
+void demonstrateIterator() {
+    std::cout << "\nIterator demonstration:\n" << std::endl;
     
-    T x, y;
-    std::shared_ptr<Figure<T>> figure;
+    MapMemoryResource memory_resource;
+    ForwardList<int> list(&memory_resource);
     
-    switch (type) {
-        case 1: {
-            std::cout << "Center (x y) and radius: ";
-            std::cin >> x >> y;
-            Point<T> center(x, y);
-            T radius;
-            std::cin >> radius;
-            figure = std::make_shared<Triangle<T>>(center, radius);
-            break;
-        }
-        case 2: {
-            std::cout << "Center (x y) and side: ";
-            std::cin >> x >> y;
-            Point<T> center(x, y);
-            T side;
-            std::cin >> side;
-            figure = std::make_shared<Square<T>>(center, side);
-            break;
-        }
-        case 3: {
-            std::cout << "Center (x y), width and height: ";
-            std::cin >> x >> y;
-            Point<T> center(x, y);
-            T width, height;
-            std::cin >> width >> height;
-            figure = std::make_shared<Rectangle<T>>(center, width, height);
-            break;
-        }
-        default:
-            std::cout << "Invalid type" << std::endl;
-            return nullptr;
+    list.push_back(1);
+    list.push_back(2);
+    list.push_back(3);
+    list.push_back(4);
+    list.push_back(5);
+    
+    std::cout << "Using iterator: ";
+    for (auto it = list.begin(); it != list.end(); ++it) {
+        std::cout << *it << " ";
     }
+    std::cout << std::endl;
     
-    return figure;
-}
-
-void demonstrateArrayWithBaseType() {
-    std::cout << "\nArray<shared_ptr<Figure<int>>>:" << std::endl;
-    Array<std::shared_ptr<Figure<int>>> arr;
-    
-    auto triangle = std::make_shared<Triangle<int>>(Point<int>(0, 0), 5);
-    auto square = std::make_shared<Square<int>>(Point<int>(1, 1), 4);
-    auto rectangle = std::make_shared<Rectangle<int>>(Point<int>(2, 2), 6, 3);
-    
-    arr.push_back(triangle);
-    arr.push_back(square);
-    arr.push_back(rectangle);
-    
-    for (size_t i = 0; i < arr.size(); ++i) {
-        arr[i]->print();
+    std::cout << "Using range-based for: ";
+    for (const auto& item : list) {
+        std::cout << item << " ";
     }
-}
-
-void demonstrateArrayWithDerivedType() {
-    std::cout << "\nArray<Square<int>>:" << std::endl;
-    Array<Square<int>> arr;
+    std::cout << std::endl;
     
-    Square<int> sq1(Point<int>(0, 0), 5);
-    Square<int> sq2(Point<int>(10, 10), 3);
-    Square<int> sq3(Point<int>(20, 20), 7);
+    auto it1 = list.begin();
+    auto it2 = list.begin();
+    std::cout << "\nTwo iterators at start: " << (it1 == it2 ? "equal" : "not equal") << std::endl;
     
-    arr.push_back(sq1);
-    arr.push_back(sq2);
-    arr.push_back(sq3);
-    
-    for (size_t i = 0; i < arr.size(); ++i) {
-        arr[i].print();
-    }
+    ++it1;
+    std::cout << "Moved first. Equal: " << (it1 == it2 ? "yes" : "no") << std::endl;
+    std::cout << "Values: first=" << *it1 << ", second=" << *it2 << std::endl;
 }
 
 int main() {
     std::cout << std::fixed << std::setprecision(2);
+    std::cout << "OOP Lab 5: Forward List with Custom Memory Resource\n" << std::endl;
     
-    Array<std::shared_ptr<Figure<double>>> figures;
-    
-    int choice;
-    do {
-        std::cout << "\nMenu:" << std::endl;
-        std::cout << "1. Add figure" << std::endl;
-        std::cout << "2. Print all" << std::endl;
-        std::cout << "3. Total area" << std::endl;
-        std::cout << "4. Remove by index" << std::endl;
-        std::cout << "5. Demo Array<shared_ptr<Figure<int>>>" << std::endl;
-        std::cout << "6. Demo Array<Square<int>>" << std::endl;
-        std::cout << "0. Exit" << std::endl;
-        std::cout << "Choice: ";
-        std::cin >> choice;
+    try {
+        demonstrateSimpleType();
+        demonstrateComplexType();
+        demonstrateIterator();
         
-        switch (choice) {
-            case 1: {
-                auto figure = readFigure<double>();
-                if (figure) {
-                    figures.push_back(figure);
-                }
-                break;
-            }
-            case 2: {
-                if (figures.empty()) {
-                    std::cout << "Empty" << std::endl;
-                } else {
-                    printAllFigures(figures);
-                }
-                break;
-            }
-            case 3: {
-                if (figures.empty()) {
-                    std::cout << "Empty" << std::endl;
-                } else {
-                    double total = calculateTotalArea(figures);
-                    std::cout << "Total area: " << total << std::endl;
-                }
-                break;
-            }
-            case 4: {
-                if (figures.empty()) {
-                    std::cout << "Empty" << std::endl;
-                } else {
-                    size_t index;
-                    std::cout << "Index (0-" << (figures.size() - 1) << "): ";
-                    std::cin >> index;
-                    try {
-                        figures.remove(index);
-                    } catch (const std::exception& e) {
-                        std::cout << "Error: " << e.what() << std::endl;
-                    }
-                }
-                break;
-            }
-            case 5: {
-                demonstrateArrayWithBaseType();
-                break;
-            }
-            case 6: {
-                demonstrateArrayWithDerivedType();
-                break;
-            }
-            case 0:
-                break;
-            default:
-                std::cout << "Invalid" << std::endl;
-        }
-    } while (choice != 0);
+        std::cout << "\nAll tests completed successfully!" << std::endl;
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return 1;
+    }
     
     return 0;
 }
-

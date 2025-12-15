@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(OOP_LAB_4)
+project(OOP_LAB_5)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,14 +20,17 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-add_executable(${PROJECT_NAME}_tests test/test_main.cpp)
-target_include_directories(${PROJECT_NAME}_tests PRIVATE ${CMAKE_SOURCE_DIR}/code/include)
-target_link_libraries(${PROJECT_NAME}_tests 
-    PRIVATE 
-    gtest_main
-    gtest
-)
-target_compile_options(${PROJECT_NAME}_tests PRIVATE -Wall -Wextra)
-enable_testing()
-add_test(NAME ${PROJECT_NAME}_tests COMMAND ${PROJECT_NAME}_tests)
+# Tests (if test_main.cpp exists)
+if(EXISTS ${CMAKE_SOURCE_DIR}/test/test_main.cpp)
+    add_executable(${PROJECT_NAME}_tests test/test_main.cpp)
+    target_include_directories(${PROJECT_NAME}_tests PRIVATE ${CMAKE_SOURCE_DIR}/code/include)
+    target_link_libraries(${PROJECT_NAME}_tests 
+        PRIVATE 
+        gtest_main
+        gtest
+    )
+    target_compile_options(${PROJECT_NAME}_tests PRIVATE -Wall -Wextra)
+    enable_testing()
+    add_test(NAME ${PROJECT_NAME}_tests COMMAND ${PROJECT_NAME}_tests)
+endif()
 

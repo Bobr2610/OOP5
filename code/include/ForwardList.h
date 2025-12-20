@@ -76,8 +76,13 @@ public:
     
     ForwardList(const ForwardList& other)
         : head_(nullptr), tail_(nullptr), size_(0), allocator_(other.allocator_) {
-        for (const auto& item : other) {
-            push_back(item);
+        try {
+            for (const auto& item : other) {
+                push_back(item);
+            }
+        } catch (...) {
+            clear();  // Clean up already copied nodes
+            throw;
         }
     }
     
@@ -97,8 +102,13 @@ public:
         if (this != &other) {
             clear();
             allocator_ = other.allocator_;
-            for (const auto& item : other) {
-                push_back(item);
+            try {
+                for (const auto& item : other) {
+                    push_back(item);
+                }
+            } catch (...) {
+                clear();  // Clean up partially copied nodes
+                throw;
             }
         }
         return *this;
@@ -120,7 +130,12 @@ public:
     
     void push_back(const T& value) {
         Node* new_node = allocator_.allocate(1);
-        std::construct_at(new_node, value);
+        try {
+            std::construct_at(new_node, value);
+        } catch (...) {
+            allocator_.deallocate(new_node, 1);
+            throw;
+        }
         
         if (tail_) {
             tail_->next = new_node;
@@ -133,7 +148,12 @@ public:
     
     void push_back(T&& value) {
         Node* new_node = allocator_.allocate(1);
-        std::construct_at(new_node, std::move(value));
+        try {
+            std::construct_at(new_node, std::move(value));
+        } catch (...) {
+            allocator_.deallocate(new_node, 1);
+            throw;
+        }
         
         if (tail_) {
             tail_->next = new_node;
@@ -146,7 +166,12 @@ public:
     
     void push_front(const T& value) {
         Node* new_node = allocator_.allocate(1);
-        std::construct_at(new_node, value);
+        try {
+            std::construct_at(new_node, value);
+        } catch (...) {
+            allocator_.deallocate(new_node, 1);
+            throw;
+        }
         
         new_node->next = head_;
         head_ = new_node;
@@ -158,7 +183,12 @@ public:
     
     void push_front(T&& value) {
         Node* new_node = allocator_.allocate(1);
-        std::construct_at(new_node, std::move(value));
+        try {
+            std::construct_at(new_node, std::move(value));
+        } catch (...) {
+            allocator_.deallocate(new_node, 1);
+            throw;
+        }
         
         new_node->next = head_;
         head_ = new_node;

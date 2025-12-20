@@ -1,0 +1,3 @@
+C:/MAI/3_sem/OOP/OOP_LAB_5/build/_deps/googletest-subbuild/CMakeFiles/googletest-populate.dir
+C:/MAI/3_sem/OOP/OOP_LAB_5/build/_deps/googletest-subbuild/CMakeFiles/edit_cache.dir
+C:/MAI/3_sem/OOP/OOP_LAB_5/build/_deps/googletest-subbuild/CMakeFiles/rebuild_cache.dir
